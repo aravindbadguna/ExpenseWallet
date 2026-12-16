@@ -1,0 +1,101 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "ExpenseWallet.Domain/1.0.0": {
+        "dependencies": {
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "System.Security.Cryptography.Xml": "11.0.1"
+        },
+        "runtime": {
+          "ExpenseWallet.Domain.dll": {}
+        }
+      },
+      "Microsoft.Bcl.Cryptography/11.0.1": {
+        "runtime": {
+          "lib/net10.0/Microsoft.Bcl.Cryptography.dll": {
+            "assemblyVersion": "11.0.0.1",
+            "fileVersion": "11.0.126.57004"
+          }
+        }
+      },
+      "System.Formats.Asn1/11.0.1": {
+        "runtime": {
+          "lib/net10.0/System.Formats.Asn1.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          }
+        }
+      },
+      "System.Security.Cryptography.Pkcs/11.0.1": {
+        "dependencies": {
+          "System.Formats.Asn1": "11.0.1"
+        },
+        "runtime": {
+          "lib/net10.0/System.Security.Cryptography.Pkcs.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          }
+        },
+        "runtimeTargets": {
+          "runtimes/win/lib/net10.0/System.Security.Cryptography.Pkcs.dll": {
+            "rid": "win",
+            "assetType": "runtime",
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          }
+        }
+      },
+      "System.Security.Cryptography.Xml/11.0.1": {
+        "dependencies": {
+          "System.Security.Cryptography.Pkcs": "11.0.1"
+        },
+        "runtime": {
+          "lib/net10.0/System.Security.Cryptography.Xml.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "ExpenseWallet.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Microsoft.Bcl.Cryptography/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-FC0dFwWQH1P+oaCaHLT0pBYqzkHxEK0O7Ad1faVKx480/BFVw1t3a7q5pmWPVH/DqOsV8F+G+/BViy4oisbTAg==",
+      "path": "microsoft.bcl.cryptography/11.0.1",
+      "hashPath": "microsoft.bcl.cryptography.11.0.1.nupkg.sha512"
+    },
+    "System.Formats.Asn1/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-rzqaW4lgIbNIgsoVRWzJPvICIabDiX119h35j0kF8EQBAo0ef6N4tB/CpA6QlKj2SYg14u6A5n7VszXGkrc9oA==",
+      "path": "system.formats.asn1/11.0.1",
+      "hashPath": "system.formats.asn1.11.0.1.nupkg.sha512"
+    },
+    "System.Security.Cryptography.Pkcs/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-pu6aHz21xMGM7cj2YAMthvPKVogTCHBC97q0Zi7CdyBCJAw+/zLA9AEz/vrPF9FgptmSAXTjsinx1Lh+ABVTWw==",
+      "path": "system.security.cryptography.pkcs/11.0.1",
+      "hashPath": "system.security.cryptography.pkcs.11.0.1.nupkg.sha512"
+    },
+    "System.Security.Cryptography.Xml/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-7sDtOM09tAqe5WiwTkmNME+7z4qtDfo16+gGP9Ue7R3755txvD8+9LMzWHI1yfSF8oiATeZpmkLwIpyIZ3UqkQ==",
+      "path": "system.security.cryptography.xml/11.0.1",
+      "hashPath": "system.security.cryptography.xml.11.0.1.nupkg.sha512"
+    }
+  }
+}

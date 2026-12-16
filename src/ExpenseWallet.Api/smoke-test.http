@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:5123/api/v1
+
+### 1. Register Alice (Employee -> UserId 1, Initial Balance: 10,000)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Alice Sharma",
+  "email": "alice@test.com",
+  "password": "Password123!",
+  "role": 1
+}
+
+### 2. Register Bob (Manager -> UserId 2, Initial Balance: 10,000)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Bob Verma",
+  "email": "bob@test.com",
+  "password": "Password123!",
+  "role": 2
+}
+
+### 3. Transfer 2,500 from Alice to Bob
+# Paste Alice's token from Step 1 right after the = sign (no quotes)
+@aliceToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJhbGljZUB0ZXN0LmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkVtcGxveWVlIiwiZXhwIjoxNzk3MzQ4Mzc4LCJpc3MiOiJFeHBlbnNlV2FsbGV0LkFwaSIsImF1ZCI6IkV4cGVuc2VXYWxsZXQuQ2xpZW50In0.ZMq1vXD2UGj0exsuh2UUQ1W0R--xUkTN_Em2GbX8DSk
+
+POST {{baseUrl}}/wallets/transfer
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "receiverUserId": 2,
+  "amount": 2500,
+  "idempotencyKey": "11111111-1111-1111-1111-111111111111"
+}
+
+### 4. Re-send the EXACT same transfer (Idempotency Check)
+POST {{baseUrl}}/wallets/transfer
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "receiverUserId": 2,
+  "amount": 2500,
+  "idempotencyKey": "11111111-1111-1111-1111-111111111111"
+}
+
+### Login Alice to get a fresh accessToken
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@test.com",
+  "password": "Password123!"
+}

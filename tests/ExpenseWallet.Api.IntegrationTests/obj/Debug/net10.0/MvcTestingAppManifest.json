@@ -1,0 +1,6 @@
+{
+  "ExpenseWallet.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Users\\aravi\\source\\repos\\ExpenseWallet\\src\\ExpenseWallet.Api",
+  "ExpenseWallet.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Users\\aravi\\source\\repos\\ExpenseWallet\\src\\ExpenseWallet.Application",
+  "ExpenseWallet.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Users\\aravi\\source\\repos\\ExpenseWallet\\src\\ExpenseWallet.Domain",
+  "ExpenseWallet.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Users\\aravi\\source\\repos\\ExpenseWallet\\src\\ExpenseWallet.Infrastructure"
+}

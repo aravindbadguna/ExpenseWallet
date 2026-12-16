@@ -1,0 +1,50 @@
+@baseUrl = http://localhost:5123/api/v1
+
+### 1. Login Alice (Employee)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@test.com",
+  "password": "Password123!"
+}
+
+### 2. Login Bob (Manager)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bob@test.com",
+  "password": "Password123!"
+}
+
+### 3. Check Alice's Wallet Summary & Ledger
+@aliceToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJhbGljZUB0ZXN0LmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkVtcGxveWVlIiwiZXhwIjoxNzk3MzUyMjUzLCJpc3MiOiJFeHBlbnNlV2FsbGV0LkFwaSIsImF1ZCI6IkV4cGVuc2VXYWxsZXQuQ2xpZW50In0.Zp937Rhh1IzUpNRnm2JNDP8mPshdebEbef7Ctdy-L8E
+@bobToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjIiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJib2JAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJNYW5hZ2VyIiwiZXhwIjoxNzk3MzUyMzA1LCJpc3MiOiJFeHBlbnNlV2FsbGV0LkFwaSIsImF1ZCI6IkV4cGVuc2VXYWxsZXQuQ2xpZW50In0.rbG08swOtPEPDKyq0ERHKKZfq6xgwo-Hn9LieN5puy0
+
+GET {{baseUrl}}/wallets/me?take=10
+Authorization: Bearer {{aliceToken}}
+
+### 4. Alice Submits an Expense Claim (1,200)
+POST {{baseUrl}}/expenses
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "title": "Client Lunch",
+  "category": "Meals",
+  "amount": 1200
+}
+
+### 5. Security Check: Alice Tries to Approve (Expects 403 Forbidden)
+# Replace 1 with the Claim ID returned in Step 4 if different
+POST {{baseUrl}}/expenses/1/approve
+Authorization: Bearer {{aliceToken}}
+
+### 6. Bob (Manager) Approves Claim (Expects 200 OK)
+POST {{baseUrl}}/expenses/1/approve
+Authorization: Bearer {{bobToken}}
+
+### 7. Re-check Alice's Wallet Balance (Should now be 8,700)
+GET {{baseUrl}}/wallets/me
+Authorization: Bearer {{aliceToken}}

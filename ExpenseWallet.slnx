@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".dockerignore" />
+    <File Path="docker-compose.yml" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ExpenseWallet.Api/ExpenseWallet.Api.csproj" />
+    <Project Path="src/ExpenseWallet.Application/ExpenseWallet.Application.csproj" />
+    <Project Path="src/ExpenseWallet.Domain/ExpenseWallet.Domain.csproj" />
+    <Project Path="src/ExpenseWallet.Infrastructure/ExpenseWallet.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ExpenseWallet.Api.IntegrationTests/ExpenseWallet.Api.IntegrationTests.csproj" />
+    <Project Path="tests/ExpenseWallet.IntegrationTests/ExpenseWallet.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
