@@ -379,7 +379,6 @@ C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTes
 C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\FluentValidation.DependencyInjectionExtensions.dll
 C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
 C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\Microsoft.AspNetCore.Mvc.Testing.dll
-C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
 C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\Microsoft.AspNetCore.TestHost.dll
 C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\Microsoft.Bcl.AsyncInterfaces.dll
 C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\Microsoft.Bcl.Cryptography.dll
@@ -517,3 +516,10 @@ C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTes
 C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\obj\Debug\net10.0\ExpenseWallet.Api.IntegrationTests.pdb
 C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\obj\Debug\net10.0\ExpenseWallet.Api.IntegrationTests.genruntimeconfig.cache
 C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\obj\Debug\net10.0\ref\ExpenseWallet.Api.IntegrationTests.dll
+C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\ExpenseWallet.Api.runtimeconfig.dev.json
+C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\Swashbuckle.AspNetCore.Swagger.dll
+C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll
+C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\obj\Debug\net10.0\ExpenseWallet.Api.IntegrationTests.sourcelink.json
+C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\ExpenseWallet.Api.staticwebassets.runtime.json
+C:\Users\aravi\source\repos\ExpenseWallet\tests\ExpenseWallet.Api.IntegrationTests\bin\Debug\net10.0\ExpenseWallet.Api.IntegrationTests.runtimeconfig.dev.json

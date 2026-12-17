@@ -10,3 +10,5 @@ C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Domain\obj\Debug\net
 C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Domain\obj\Debug\net10.0\ExpenseWallet.Domain.pdb
 C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Domain\obj\Debug\net10.0\ref\ExpenseWallet.Domain.dll
 C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Domain\obj\Debug\net10.0\ExpenseWallet.Domain.csproj.AssemblyReference.cache
+C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Domain\obj\Debug\net10.0\ExpenseWallet.Domain.sourcelink.json
+C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Domain\obj\Debug\net10.0\ExpenseW.C9529A08.Up2Date

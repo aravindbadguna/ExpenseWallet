@@ -19,7 +19,8 @@
         "runtime": {
           "lib/net10.0/Microsoft.Bcl.Cryptography.dll": {
             "assemblyVersion": "11.0.0.1",
-            "fileVersion": "11.0.126.57004"
+            "fileVersion": "11.0.126.57004",
+            "localPath": "Microsoft.Bcl.Cryptography.dll"
           }
         }
       },
@@ -27,7 +28,8 @@
         "runtime": {
           "lib/net10.0/System.Formats.Asn1.dll": {
             "assemblyVersion": "11.0.0.0",
-            "fileVersion": "11.0.126.57004"
+            "fileVersion": "11.0.126.57004",
+            "localPath": "System.Formats.Asn1.dll"
           }
         }
       },
@@ -38,7 +40,8 @@
         "runtime": {
           "lib/net10.0/System.Security.Cryptography.Pkcs.dll": {
             "assemblyVersion": "11.0.0.0",
-            "fileVersion": "11.0.126.57004"
+            "fileVersion": "11.0.126.57004",
+            "localPath": "System.Security.Cryptography.Pkcs.dll"
           }
         },
         "runtimeTargets": {
@@ -46,7 +49,8 @@
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "11.0.0.0",
-            "fileVersion": "11.0.126.57004"
+            "fileVersion": "11.0.126.57004",
+            "localPath": "runtimes/win/lib/net10.0/System.Security.Cryptography.Pkcs.dll"
           }
         }
       },
@@ -57,7 +61,8 @@
         "runtime": {
           "lib/net10.0/System.Security.Cryptography.Xml.dll": {
             "assemblyVersion": "11.0.0.0",
-            "fileVersion": "11.0.126.57004"
+            "fileVersion": "11.0.126.57004",
+            "localPath": "System.Security.Cryptography.Xml.dll"
           }
         }
       }

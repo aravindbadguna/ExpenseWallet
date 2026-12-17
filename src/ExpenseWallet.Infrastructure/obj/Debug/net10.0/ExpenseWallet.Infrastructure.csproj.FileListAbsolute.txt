@@ -17,3 +17,5 @@ C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Infrastructure\obj\D
 C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Infrastructure\obj\Debug\net10.0\ref\ExpenseWallet.Infrastructure.dll
 C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Infrastructure\bin\Debug\net10.0\ExpenseWallet.Infrastructure.runtimeconfig.json
 C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Infrastructure\obj\Debug\net10.0\ExpenseWallet.Infrastructure.genruntimeconfig.cache
+C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Infrastructure\bin\Debug\net10.0\ExpenseWallet.Infrastructure.runtimeconfig.dev.json
+C:\Users\aravi\source\repos\ExpenseWallet\src\ExpenseWallet.Infrastructure\obj\Debug\net10.0\ExpenseWallet.Infrastructure.sourcelink.json
