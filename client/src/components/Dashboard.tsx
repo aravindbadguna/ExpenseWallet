@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Wallet,
@@ -55,8 +56,12 @@ export function Dashboard({ user, onLogout }: Props) {
       setTransferError(null);
       queryClient.invalidateQueries({ queryKey: ['wallet'] });
     },
-    onError: (err: any) => {
-      setTransferError(err.response?.data?.detail ?? 'Transfer failed.');
+    onError: (err: unknown) => {
+      if (isAxiosError<{ detail?: string }>(err)) {
+        setTransferError(err.response?.data?.detail ?? 'Transfer failed.');
+      } else {
+        setTransferError('Transfer failed.');
+      }
     },
   });
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isAxiosError } from 'axios';
 import { Wallet, AlertCircle, Loader2 } from 'lucide-react';
 import { http } from '../api/http';
 import type { AuthResponse } from '../types/api';
@@ -30,8 +31,12 @@ export function AuthForm({ onAuthenticated }: Props) {
       localStorage.setItem('ew_token', data.accessToken);
       localStorage.setItem('ew_user', JSON.stringify(data));
       onAuthenticated(data);
-    } catch (err: any) {
-      setError(err.response?.data?.detail ?? 'Authentication failed. Check your credentials.');
+    } catch (err: unknown) {
+      if (isAxiosError<{ detail?: string }>(err)) {
+        setError(err.response?.data?.detail ?? 'Authentication failed. Check your credentials.');
+      } else {
+        setError('Authentication failed. Check your credentials.');
+      }
     } finally {
       setLoading(false);
     }
