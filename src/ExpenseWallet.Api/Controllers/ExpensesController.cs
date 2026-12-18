@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using ExpenseWallet.Application.Common;
 using ExpenseWallet.Application.Expenses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -28,11 +29,14 @@ public class ExpensesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ExpenseClaimResponse>>> GetClaims(CancellationToken ct)
+    public async Task<ActionResult<PagedResult<ExpenseClaimResponse>>> GetClaims(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken ct = default)
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var isManager = User.IsInRole("Manager");
-        var claims = await _expenseService.GetClaimsAsync(userId, isManager, ct);
+        var claims = await _expenseService.GetClaimsAsync(userId, isManager, page, pageSize, ct);
         return Ok(claims);
     }
 

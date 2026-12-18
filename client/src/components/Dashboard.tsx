@@ -13,7 +13,12 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { http } from '../api/http';
-import type { AuthResponse, ExpenseClaimResponse, WalletSummaryResponse } from '../types/api';
+import type {
+  AuthResponse,
+  ExpenseClaimResponse,
+  PagedResult,
+  WalletSummaryResponse,
+} from '../types/api';
 
 interface Props {
   user: AuthResponse;
@@ -31,14 +36,23 @@ export function Dashboard({ user, onLogout }: Props) {
   const [category, setCategory] = useState('Travel');
   const [expenseAmount, setExpenseAmount] = useState('');
 
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
   const walletQuery = useQuery({
     queryKey: ['wallet'],
     queryFn: async () => (await http.get<WalletSummaryResponse>('/wallets/me')).data,
   });
 
   const expensesQuery = useQuery({
-    queryKey: ['expenses'],
-    queryFn: async () => (await http.get<ExpenseClaimResponse[]>('/expenses')).data,
+    queryKey: ['expenses', page, pageSize],
+    queryFn: async () =>
+      (
+        await http.get<PagedResult<ExpenseClaimResponse>>('/expenses', {
+          params: { page, pageSize },
+        })
+      ).data,
+    placeholderData: (prev) => prev,
   });
 
   const transferMutation = useMutation({
@@ -77,6 +91,7 @@ export function Dashboard({ user, onLogout }: Props) {
     onSuccess: () => {
       setTitle('');
       setExpenseAmount('');
+      setPage(1);
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
     },
   });
@@ -104,6 +119,8 @@ export function Dashboard({ user, onLogout }: Props) {
       </span>
     );
   };
+
+  const claims = expensesQuery.data?.items ?? [];
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -291,14 +308,14 @@ export function Dashboard({ user, onLogout }: Props) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {expensesQuery.data?.length === 0 && (
+                {claims.length === 0 && (
                   <tr>
                     <td colSpan={6} className="py-6 text-center text-slate-400">
                       No expense claims recorded yet.
                     </td>
                   </tr>
                 )}
-                {expensesQuery.data?.map((claim) => (
+                {claims.map((claim) => (
                   <tr key={claim.id} className="hover:bg-slate-50/70">
                     <td className="py-3.5 pr-4 font-medium text-slate-900">{claim.employeeName}</td>
                     <td className="py-3.5 pr-4 text-slate-700">{claim.title}</td>
@@ -336,6 +353,30 @@ export function Dashboard({ user, onLogout }: Props) {
               </tbody>
             </table>
           </div>
+
+          {expensesQuery.data && expensesQuery.data.totalPages > 1 && (
+            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm text-slate-600">
+              <span>
+                Page {expensesQuery.data.page} of {expensesQuery.data.totalPages} ({expensesQuery.data.totalCount} total)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={!expensesQuery.data.hasPreviousPage || expensesQuery.isFetching}
+                  className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Previous
+                </button>
+                <button
+                  onClick={() => setPage((p) => p + 1)}
+                  disabled={!expensesQuery.data.hasNextPage || expensesQuery.isFetching}
+                  className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Transaction Ledger */}

@@ -2,15 +2,21 @@
 using ExpenseWallet.Domain.Entities;
 using ExpenseWallet.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
-
+using ExpenseWallet.Application.Common;
 namespace ExpenseWallet.Application.Expenses;
 
 public interface IExpenseService
 {
     Task<ExpenseClaimResponse> SubmitAsync(int employeeUserId, SubmitExpenseRequest request, CancellationToken ct);
-    Task<IReadOnlyList<ExpenseClaimResponse>> GetClaimsAsync(int currentUserId, bool isManager, CancellationToken ct);
+    Task<PagedResult<ExpenseClaimResponse>> GetClaimsAsync(
+     int currentUserId,
+     bool isManager,
+     int page = 1,
+     int pageSize = 10,
+     CancellationToken ct = default);
     Task<ExpenseClaimResponse> ApproveAsync(int claimId, int managerUserId, CancellationToken ct);
     Task<ExpenseClaimResponse> RejectAsync(int claimId, int managerUserId, string reason, CancellationToken ct);
+  
 }
 
 public class ExpenseService : IExpenseService
@@ -45,15 +51,27 @@ public class ExpenseService : IExpenseService
         return MapToResponse(claim, employee.FullName);
     }
 
-    public async Task<IReadOnlyList<ExpenseClaimResponse>> GetClaimsAsync(int currentUserId, bool isManager, CancellationToken ct)
+    public async Task<PagedResult<ExpenseClaimResponse>> GetClaimsAsync(
+    int currentUserId,
+    bool isManager,
+    int page = 1,
+    int pageSize = 10,
+    CancellationToken ct = default)
     {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
         var query = _db.ExpenseClaims.AsNoTracking();
 
         if (!isManager)
             query = query.Where(e => e.EmployeeUserId == currentUserId);
 
-        return await query
+        var totalCount = await query.CountAsync(ct);
+
+        var items = await query
             .OrderByDescending(e => e.CreatedAtUtc)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(e => new ExpenseClaimResponse(
                 e.Id,
                 e.EmployeeUserId,
@@ -66,6 +84,8 @@ public class ExpenseService : IExpenseService
                 e.CreatedAtUtc,
                 e.ReviewedAtUtc))
             .ToListAsync(ct);
+
+        return new PagedResult<ExpenseClaimResponse>(items, page, pageSize, totalCount);
     }
 
     public async Task<ExpenseClaimResponse> ApproveAsync(int claimId, int managerUserId, CancellationToken ct)
