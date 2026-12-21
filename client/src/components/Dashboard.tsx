@@ -109,17 +109,26 @@ export function Dashboard({ user, onLogout }: Props) {
     },
   });
 
-  const uploadReceiptMutation = useMutation({
-    mutationFn: async ({ id, file }: { id: number; file: File }) => {
-      const formData = new FormData();
-      formData.append('file', file);
-      const { data } = await http.post<ExpenseClaimResponse>(`/expenses/${id}/receipt`, formData);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['expenses'] });
-    },
-  });
+const uploadReceiptMutation = useMutation({
+  mutationFn: async ({ id, file }: { id: number; file: File }) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await http.post<ExpenseClaimResponse>(
+      `/expenses/${id}/receipt`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        transformRequest: [(data) => data],
+      }
+    );
+    return data;
+  },
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['expenses'] });
+  },
+});
 
   const handleViewReceipt = async (claimId: number) => {
     const response = await http.get(`/expenses/${claimId}/receipt`, {

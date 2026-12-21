@@ -15,6 +15,15 @@ services:
       timeout: 5s
       retries: 10
 
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: expensewallet-azurite
+    command: "azurite-blob --blobHost 0.0.0.0 --blobPort 10000"
+    ports:
+      - "10000:10000"
+    volumes:
+      - azurite_data:/data
+
   api:
     build:
       context: .
@@ -23,6 +32,8 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+      azurite:
+        condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: "Production"
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ExpenseWalletDb;User Id=sa;Password=YourStrong!Password123;TrustServerCertificate=True;"
@@ -30,9 +41,9 @@ services:
       JwtSettings__Issuer: "ExpenseWallet.Api"
       JwtSettings__Audience: "ExpenseWallet.Client"
       JwtSettings__ExpiryMinutes: "60"
-      Storage__LocalPath: "/app/uploads"
-    volumes:
-      - expense_uploads:/app/uploads
+      Storage__Provider: "AzureBlob"
+      Storage__ContainerName: "receipts"
+      Storage__AzureBlobConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;"
     ports:
       - "8080:8080"
 
@@ -50,4 +61,4 @@ services:
 
 volumes:
   sql_data:
-  expense_uploads:
+  azurite_data:
