@@ -1348,5 +1348,5 @@
     }
   },
   "type": "object",
-  "SourceSegments": "C:\\Users\\aravi\\.nuget\\packages\\system.clientmodel\\1.14.0\\ConfigurationSchema.json;C:\\Users\\aravi\\.nuget\\packages\\azure.core\\1.60.0\\ConfigurationSchema.json"
+  "SourceSegments": "C:\\Users\\aravi\\.nuget\\packages\\system.clientmodel\\1.15.0\\ConfigurationSchema.json;C:\\Users\\aravi\\.nuget\\packages\\azure.core\\1.62.0\\ConfigurationSchema.json"
 }

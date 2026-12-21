@@ -1,5 +1,6 @@
 ﻿using ExpenseWallet.Application.Common;
 using ExpenseWallet.Application.Common.Interfaces;
+using ExpenseWallet.Infrastructure.Messaging;
 using ExpenseWallet.Infrastructure.Persistence;
 using ExpenseWallet.Infrastructure.Security;
 using ExpenseWallet.Infrastructure.Storage;
@@ -46,6 +47,15 @@ public static class DependencyInjection
         else
         {
             services.AddDistributedMemoryCache();
+        }
+        var serviceBusConnection = configuration["ServiceBus:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(serviceBusConnection))
+        {
+            services.AddSingleton<IEventPublisher, AzureServiceBusPublisher>();
+        }
+        else
+        {
+            services.AddSingleton<IEventPublisher, LoggingEventPublisher>();
         }
 
         return services;

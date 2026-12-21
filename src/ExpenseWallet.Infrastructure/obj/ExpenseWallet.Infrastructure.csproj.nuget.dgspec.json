@@ -770,6 +770,10 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
+            "Azure.Messaging.ServiceBus": {
+              "target": "Package",
+              "version": "[7.21.0, )"
+            },
             "Azure.Storage.Blobs": {
               "target": "Package",
               "version": "[12.30.2, )"

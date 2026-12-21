@@ -46,12 +46,18 @@ public class ExpenseService : IExpenseService
     private readonly IAppDbContext _db;
     private readonly IFileStorageService _fileStorage;
     private readonly IDistributedCache _cache;
+    private readonly IEventPublisher _eventPublisher;
 
-    public ExpenseService(IAppDbContext db, IFileStorageService fileStorage, IDistributedCache cache)
+    public ExpenseService(
+        IAppDbContext db,
+        IFileStorageService fileStorage,
+        IDistributedCache cache,
+        IEventPublisher eventPublisher)
     {
         _db = db;
         _fileStorage = fileStorage;
         _cache = cache;
+        _eventPublisher = eventPublisher;
     }
 
     public async Task<ExpenseClaimResponse> SubmitAsync(int employeeUserId, SubmitExpenseRequest request, CancellationToken ct)
@@ -143,6 +149,20 @@ public class ExpenseService : IExpenseService
         await _cache.RemoveAsync($"wallet:{claim.EmployeeUserId}:10", ct);
         await _cache.RemoveAsync($"wallet:{claim.EmployeeUserId}:20", ct);
 
+        await _eventPublisher.PublishAsync(
+            "expense-reviewed",
+            new ExpenseReviewedEvent(
+                claim.Id,
+                claim.EmployeeUserId,
+                claim.Employee.FullName,
+                claim.Title,
+                claim.Amount,
+                claim.Status.ToString(),
+                claim.RejectionReason,
+                managerUserId,
+                claim.ReviewedAtUtc ?? DateTime.UtcNow),
+            ct);
+
         return MapToResponse(claim, claim.Employee.FullName);
     }
 
@@ -162,6 +182,20 @@ public class ExpenseService : IExpenseService
         claim.ReviewedAtUtc = DateTime.UtcNow;
 
         await _db.SaveChangesAsync(ct);
+
+        await _eventPublisher.PublishAsync(
+            "expense-reviewed",
+            new ExpenseReviewedEvent(
+                claim.Id,
+                claim.EmployeeUserId,
+                claim.Employee.FullName,
+                claim.Title,
+                claim.Amount,
+                claim.Status.ToString(),
+                claim.RejectionReason,
+                managerUserId,
+                claim.ReviewedAtUtc ?? DateTime.UtcNow),
+            ct);
 
         return MapToResponse(claim, claim.Employee.FullName);
     }
