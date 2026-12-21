@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ExpenseWallet.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+297491de28dc783e0a125bf0f1389e686cbc912b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+db4fe058cb3ca89a347b3e7899e55a89107e469f")]
 [assembly: System.Reflection.AssemblyProductAttribute("ExpenseWallet.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ExpenseWallet.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
