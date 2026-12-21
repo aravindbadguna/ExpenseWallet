@@ -32,6 +32,7 @@ export interface ExpenseClaimResponse {
   rejectionReason: string | null;
   createdAtUtc: string;
   reviewedAtUtc: string | null;
+  receiptFileName?: string | null;
 }
 export interface PagedResult<T> {
   items: T[];

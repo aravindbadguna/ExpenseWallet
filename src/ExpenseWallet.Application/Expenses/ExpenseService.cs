@@ -1,31 +1,54 @@
-﻿using ExpenseWallet.Application.Common.Interfaces;
+﻿using ExpenseWallet.Application.Common;
+using ExpenseWallet.Application.Common.Interfaces;
 using ExpenseWallet.Domain.Entities;
 using ExpenseWallet.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
-using ExpenseWallet.Application.Common;
+
 namespace ExpenseWallet.Application.Expenses;
 
 public interface IExpenseService
 {
     Task<ExpenseClaimResponse> SubmitAsync(int employeeUserId, SubmitExpenseRequest request, CancellationToken ct);
     Task<PagedResult<ExpenseClaimResponse>> GetClaimsAsync(
-     int currentUserId,
-     bool isManager,
-     int page = 1,
-     int pageSize = 10,
-     CancellationToken ct = default);
+        int currentUserId,
+        bool isManager,
+        int page = 1,
+        int pageSize = 10,
+        CancellationToken ct = default);
     Task<ExpenseClaimResponse> ApproveAsync(int claimId, int managerUserId, CancellationToken ct);
     Task<ExpenseClaimResponse> RejectAsync(int claimId, int managerUserId, string reason, CancellationToken ct);
-  
+
+    Task<ExpenseClaimResponse> UploadReceiptAsync(
+        int claimId,
+        int currentUserId,
+        bool isManager,
+        Stream fileStream,
+        string fileName,
+        string contentType,
+        long fileSize,
+        CancellationToken ct = default);
+
+    Task<(Stream Stream, string ContentType, string FileName)?> DownloadReceiptAsync(
+        int claimId,
+        int currentUserId,
+        bool isManager,
+        CancellationToken ct = default);
 }
 
 public class ExpenseService : IExpenseService
 {
-    private readonly IAppDbContext _db;
+    private static readonly HashSet<string> AllowedReceiptExtensions =
+        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".pdf" };
 
-    public ExpenseService(IAppDbContext db)
+    private const long MaxReceiptSizeBytes = 5 * 1024 * 1024; // 5 MB
+
+    private readonly IAppDbContext _db;
+    private readonly IFileStorageService _fileStorage;
+
+    public ExpenseService(IAppDbContext db, IFileStorageService fileStorage)
     {
         _db = db;
+        _fileStorage = fileStorage;
     }
 
     public async Task<ExpenseClaimResponse> SubmitAsync(int employeeUserId, SubmitExpenseRequest request, CancellationToken ct)
@@ -52,11 +75,11 @@ public class ExpenseService : IExpenseService
     }
 
     public async Task<PagedResult<ExpenseClaimResponse>> GetClaimsAsync(
-    int currentUserId,
-    bool isManager,
-    int page = 1,
-    int pageSize = 10,
-    CancellationToken ct = default)
+        int currentUserId,
+        bool isManager,
+        int page = 1,
+        int pageSize = 10,
+        CancellationToken ct = default)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 50);
@@ -82,7 +105,8 @@ public class ExpenseService : IExpenseService
                 e.Status.ToString(),
                 e.RejectionReason,
                 e.CreatedAtUtc,
-                e.ReviewedAtUtc))
+                e.ReviewedAtUtc,
+                e.ReceiptFileName))
             .ToListAsync(ct);
 
         return new PagedResult<ExpenseClaimResponse>(items, page, pageSize, totalCount);
@@ -135,7 +159,91 @@ public class ExpenseService : IExpenseService
         return MapToResponse(claim, claim.Employee.FullName);
     }
 
+    public async Task<ExpenseClaimResponse> UploadReceiptAsync(
+     int claimId,
+     int currentUserId,
+     bool isManager,
+     Stream fileStream,
+     string fileName,
+     string contentType,
+     long fileSize,
+     CancellationToken ct = default)
+    {
+        if (fileSize <= 0 || fileSize > MaxReceiptSizeBytes)
+            throw new InvalidOperationException("Receipt must be between 1 byte and 5 MB.");
+
+        var extension = Path.GetExtension(fileName);
+        if (string.IsNullOrWhiteSpace(extension) || !AllowedReceiptExtensions.Contains(extension))
+            throw new InvalidOperationException("Only .jpg, .jpeg, .png, and .pdf files are allowed.");
+
+        var claim = await _db.ExpenseClaims
+            .Include(e => e.Employee)
+            .FirstOrDefaultAsync(e => e.Id == claimId, ct)
+            ?? throw new KeyNotFoundException("Expense claim not found.");
+
+        if (claim.EmployeeUserId != currentUserId)
+            throw new UnauthorizedAccessException("You can only upload receipts for your own claims.");
+
+        if (claim.Status != ExpenseStatus.Pending)
+            throw new InvalidOperationException($"Cannot upload or replace a receipt for a claim that is already {claim.Status}.");
+
+        if (!string.IsNullOrEmpty(claim.ReceiptStorageKey))
+        {
+            await _fileStorage.DeleteAsync(claim.ReceiptStorageKey, ct);
+        }
+
+        var storageKey = await _fileStorage.UploadAsync(
+            fileStream,
+            contentType,
+            extension.ToLowerInvariant(),
+            $"receipts/{claim.Id}",
+            ct);
+
+        claim.ReceiptFileName = Path.GetFileName(fileName);
+        claim.ReceiptContentType = contentType;
+        claim.ReceiptStorageKey = storageKey;
+
+        await _db.SaveChangesAsync(ct);
+
+        return MapToResponse(claim, claim.Employee.FullName);
+    }
+    public async Task<(Stream Stream, string ContentType, string FileName)?> DownloadReceiptAsync(
+        int claimId,
+        int currentUserId,
+        bool isManager,
+        CancellationToken ct = default)
+    {
+        var claim = await _db.ExpenseClaims
+            .AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == claimId, ct);
+
+        if (claim is null || string.IsNullOrEmpty(claim.ReceiptStorageKey))
+            return null;
+
+        if (!isManager && claim.EmployeeUserId != currentUserId)
+            throw new UnauthorizedAccessException("You do not have access to this receipt.");
+
+        var stream = await _fileStorage.DownloadAsync(claim.ReceiptStorageKey, ct);
+        if (stream is null)
+            return null;
+
+        return (
+            stream,
+            claim.ReceiptContentType ?? "application/octet-stream",
+            claim.ReceiptFileName ?? $"receipt-{claim.Id}");
+    }
+
     private static ExpenseClaimResponse MapToResponse(ExpenseClaim claim, string employeeName) =>
-        new(claim.Id, claim.EmployeeUserId, employeeName, claim.Title, claim.Category,
-            claim.Amount, claim.Status.ToString(), claim.RejectionReason, claim.CreatedAtUtc, claim.ReviewedAtUtc);
+        new(
+            claim.Id,
+            claim.EmployeeUserId,
+            employeeName,
+            claim.Title,
+            claim.Category,
+            claim.Amount,
+            claim.Status.ToString(),
+            claim.RejectionReason,
+            claim.CreatedAtUtc,
+            claim.ReviewedAtUtc,
+            claim.ReceiptFileName);
 }

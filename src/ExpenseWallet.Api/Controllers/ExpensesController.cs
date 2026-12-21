@@ -60,4 +60,41 @@ public class ExpensesController : ControllerBase
         var result = await _expenseService.RejectAsync(id, managerId, request.Reason, ct);
         return Ok(result);
     }
+
+    [HttpPost("{id:int}/receipt")]
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    public async Task<ActionResult<ExpenseClaimResponse>> UploadReceipt(
+        int id,
+        IFormFile file,
+        CancellationToken ct)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var isManager = User.IsInRole("Manager");
+
+        await using var stream = file.OpenReadStream();
+        var result = await _expenseService.UploadReceiptAsync(
+            id,
+            userId,
+            isManager,
+            stream,
+            file.FileName,
+            file.ContentType,
+            file.Length,
+            ct);
+
+        return Ok(result);
+    }
+
+    [HttpGet("{id:int}/receipt")]
+    public async Task<IActionResult> DownloadReceipt(int id, CancellationToken ct)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var isManager = User.IsInRole("Manager");
+
+        var receipt = await _expenseService.DownloadReceiptAsync(id, userId, isManager, ct);
+        if (receipt is null)
+            return NotFound();
+
+        return File(receipt.Value.Stream, receipt.Value.ContentType, receipt.Value.FileName);
+    }
 }

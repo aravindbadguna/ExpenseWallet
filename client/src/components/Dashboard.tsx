@@ -11,6 +11,8 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   ShieldCheck,
+  Paperclip,
+  Upload,
 } from 'lucide-react';
 import { http } from '../api/http';
 import type {
@@ -106,6 +108,27 @@ export function Dashboard({ user, onLogout }: Props) {
       queryClient.invalidateQueries({ queryKey: ['wallet'] });
     },
   });
+
+  const uploadReceiptMutation = useMutation({
+    mutationFn: async ({ id, file }: { id: number; file: File }) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const { data } = await http.post<ExpenseClaimResponse>(`/expenses/${id}/receipt`, formData);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['expenses'] });
+    },
+  });
+
+  const handleViewReceipt = async (claimId: number) => {
+    const response = await http.get(`/expenses/${claimId}/receipt`, {
+      responseType: 'blob',
+    });
+    const blobUrl = URL.createObjectURL(response.data);
+    window.open(blobUrl, '_blank', 'noopener,noreferrer');
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+  };
 
   const statusBadge = (status: ExpenseClaimResponse['status']) => {
     const styles = {
@@ -304,13 +327,14 @@ export function Dashboard({ user, onLogout }: Props) {
                   <th className="py-3 pr-4">Category</th>
                   <th className="py-3 pr-4">Amount</th>
                   <th className="py-3 pr-4">Status</th>
+                  <th className="py-3 pr-4">Receipt</th>
                   {user.role === 'Manager' && <th className="py-3 text-right">Review</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {claims.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-6 text-center text-slate-400">
+                    <td colSpan={user.role === 'Manager' ? 7 : 6} className="py-6 text-center text-slate-400">
                       No expense claims recorded yet.
                     </td>
                   </tr>
@@ -322,6 +346,40 @@ export function Dashboard({ user, onLogout }: Props) {
                     <td className="py-3.5 pr-4 text-slate-500">{claim.category}</td>
                     <td className="py-3.5 pr-4 font-medium text-slate-900">₹{claim.amount.toFixed(2)}</td>
                     <td className="py-3.5 pr-4">{statusBadge(claim.status)}</td>
+                    <td className="py-3.5 pr-4">
+                      <div className="inline-flex items-center gap-2">
+                        {claim.receiptFileName && (
+                          <button
+                            type="button"
+                            onClick={() => handleViewReceipt(claim.id)}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 cursor-pointer"
+                            title={claim.receiptFileName}
+                          >
+                            <Paperclip className="w-3.5 h-3.5" />
+                            View
+                          </button>
+                        )}
+                        {claim.status === 'Pending' &&
+                          (claim.employeeUserId === user.userId) && (
+                            <label className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 text-xs font-medium text-indigo-700 cursor-pointer">
+                              <Upload className="w-3.5 h-3.5" />
+                              {uploadReceiptMutation.isPending ? 'Uploading...' : claim.receiptFileName ? 'Replace' : 'Upload'}
+                              <input
+                                type="file"
+                                accept=".jpg,.jpeg,.png,.pdf"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    uploadReceiptMutation.mutate({ id: claim.id, file });
+                                  }
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                          )}
+                      </div>
+                    </td>
                     {user.role === 'Manager' && (
                       <td className="py-3.5 text-right">
                         {claim.status === 'Pending' && claim.employeeUserId !== user.userId ? (

@@ -37,6 +37,15 @@ namespace ExpenseWallet.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ReceiptContentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReceiptFileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReceiptStorageKey")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("ReviewedByManagerId")
                         .HasColumnType("int");
 
@@ -82,6 +91,15 @@ namespace ExpenseWallet.Infrastructure.Migrations
 
                     b.Property<int>("EmployeeUserId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ReceiptContentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReceiptFileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReceiptStorageKey")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(300)

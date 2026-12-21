@@ -17,6 +17,11 @@ public class ExpenseClaim
     public User? ReviewedBy { get; set; }
     public string? RejectionReason { get; set; }
 
+    // Receipt metadata (Azure Blob Storage ready)
+    public string? ReceiptFileName { get; set; }
+    public string? ReceiptContentType { get; set; }
+    public string? ReceiptStorageKey { get; set; }
+
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? ReviewedAtUtc { get; set; }
 }

@@ -1,6 +1,8 @@
-﻿using ExpenseWallet.Application.Common.Interfaces;
+﻿using ExpenseWallet.Application.Common;
+using ExpenseWallet.Application.Common.Interfaces;
 using ExpenseWallet.Infrastructure.Persistence;
 using ExpenseWallet.Infrastructure.Security;
+using ExpenseWallet.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
         services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddScoped<IFileStorageService, LocalFileStorageService>();
 
         return services;
     }

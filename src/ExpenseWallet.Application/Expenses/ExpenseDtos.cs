@@ -13,4 +13,5 @@ public record ExpenseClaimResponse(
     string Status,
     string? RejectionReason,
     DateTime CreatedAtUtc,
-    DateTime? ReviewedAtUtc);
+    DateTime? ReviewedAtUtc,
+    string? ReceiptFileName = null);
