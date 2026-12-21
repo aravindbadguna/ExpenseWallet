@@ -1,6 +1,8 @@
-﻿using ExpenseWallet.Application.Common.Interfaces;
+﻿using System.Text.Json;
+using ExpenseWallet.Application.Common.Interfaces;
 using ExpenseWallet.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace ExpenseWallet.Application.Wallets;
 
@@ -13,10 +15,17 @@ public interface IWalletService
 public class WalletService : IWalletService
 {
     private readonly IAppDbContext _db;
+    private readonly IDistributedCache _cache;
 
-    public WalletService(IAppDbContext db)
+    private static readonly DistributedCacheEntryOptions CacheOptions = new()
+    {
+        AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2)
+    };
+
+    public WalletService(IAppDbContext db, IDistributedCache cache)
     {
         _db = db;
+        _cache = cache;
     }
 
     public async Task<TransferResponse> TransferAsync(int senderUserId, TransferRequest request, CancellationToken ct)
@@ -67,20 +76,32 @@ public class WalletService : IWalletService
         _db.WalletTransactions.Add(transaction);
         await _db.SaveChangesAsync(ct);
 
+        // 4. Invalidate cached wallet summaries for both users (default take = 10 & 20)
+        await InvalidateWalletCacheAsync(senderUserId, ct);
+        await InvalidateWalletCacheAsync(request.ReceiverUserId, ct);
+
         return new TransferResponse(transaction.Id, senderWallet.Balance, transaction.CreatedAtUtc);
     }
 
-    
     public async Task<WalletSummaryResponse> GetMyWalletAsync(int userId, int take, CancellationToken ct)
     {
+        var clampedTake = Math.Clamp(take, 1, 50);
+        var cacheKey = GetCacheKey(userId, clampedTake);
+
+        var cachedJson = await _cache.GetStringAsync(cacheKey, ct);
+        if (!string.IsNullOrEmpty(cachedJson))
+        {
+            var cached = JsonSerializer.Deserialize<WalletSummaryResponse>(cachedJson);
+            if (cached is not null)
+                return cached;
+        }
+
         var wallet = await _db.Wallets
             .AsNoTracking()
             .Where(w => w.UserId == userId)
             .Select(w => new { w.Id, w.Balance })
             .FirstOrDefaultAsync(ct)
             ?? throw new KeyNotFoundException("Wallet not found.");
-
-        var clampedTake = Math.Clamp(take, 1, 50);
 
         var transactions = await _db.WalletTransactions
             .AsNoTracking()
@@ -96,6 +117,18 @@ public class WalletService : IWalletService
                 t.CreatedAtUtc))
             .ToListAsync(ct);
 
-        return new WalletSummaryResponse(wallet.Id, wallet.Balance, transactions);
+        var response = new WalletSummaryResponse(wallet.Id, wallet.Balance, transactions);
+
+        await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(response), CacheOptions, ct);
+
+        return response;
+    }
+
+    private static string GetCacheKey(int userId, int take) => $"wallet:{userId}:{take}";
+
+    private async Task InvalidateWalletCacheAsync(int userId, CancellationToken ct)
+    {
+        await _cache.RemoveAsync(GetCacheKey(userId, 10), ct);
+        await _cache.RemoveAsync(GetCacheKey(userId, 20), ct);
     }
 }

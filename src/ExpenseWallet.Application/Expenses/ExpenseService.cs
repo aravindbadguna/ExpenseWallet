@@ -3,6 +3,7 @@ using ExpenseWallet.Application.Common.Interfaces;
 using ExpenseWallet.Domain.Entities;
 using ExpenseWallet.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace ExpenseWallet.Application.Expenses;
 
@@ -44,11 +45,13 @@ public class ExpenseService : IExpenseService
 
     private readonly IAppDbContext _db;
     private readonly IFileStorageService _fileStorage;
+    private readonly IDistributedCache _cache;
 
-    public ExpenseService(IAppDbContext db, IFileStorageService fileStorage)
+    public ExpenseService(IAppDbContext db, IFileStorageService fileStorage, IDistributedCache cache)
     {
         _db = db;
         _fileStorage = fileStorage;
+        _cache = cache;
     }
 
     public async Task<ExpenseClaimResponse> SubmitAsync(int employeeUserId, SubmitExpenseRequest request, CancellationToken ct)
@@ -136,6 +139,10 @@ public class ExpenseService : IExpenseService
 
         await _db.SaveChangesAsync(ct);
 
+        // Invalidate cached wallet summary for the employee
+        await _cache.RemoveAsync($"wallet:{claim.EmployeeUserId}:10", ct);
+        await _cache.RemoveAsync($"wallet:{claim.EmployeeUserId}:20", ct);
+
         return MapToResponse(claim, claim.Employee.FullName);
     }
 
@@ -160,14 +167,14 @@ public class ExpenseService : IExpenseService
     }
 
     public async Task<ExpenseClaimResponse> UploadReceiptAsync(
-     int claimId,
-     int currentUserId,
-     bool isManager,
-     Stream fileStream,
-     string fileName,
-     string contentType,
-     long fileSize,
-     CancellationToken ct = default)
+        int claimId,
+        int currentUserId,
+        bool isManager,
+        Stream fileStream,
+        string fileName,
+        string contentType,
+        long fileSize,
+        CancellationToken ct = default)
     {
         if (fileSize <= 0 || fileSize > MaxReceiptSizeBytes)
             throw new InvalidOperationException("Receipt must be between 1 byte and 5 MB.");
@@ -207,6 +214,7 @@ public class ExpenseService : IExpenseService
 
         return MapToResponse(claim, claim.Employee.FullName);
     }
+
     public async Task<(Stream Stream, string ContentType, string FileName)?> DownloadReceiptAsync(
         int claimId,
         int currentUserId,

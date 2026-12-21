@@ -34,6 +34,20 @@ public static class DependencyInjection
             services.AddScoped<IFileStorageService, LocalFileStorageService>();
         }
 
+        var redisConnectionString = configuration.GetConnectionString("Redis");
+        if (!string.IsNullOrWhiteSpace(redisConnectionString))
+        {
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = redisConnectionString;
+                options.InstanceName = "ExpenseWallet:";
+            });
+        }
+        else
+        {
+            services.AddDistributedMemoryCache();
+        }
+
         return services;
     }
 }

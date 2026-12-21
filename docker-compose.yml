@@ -24,6 +24,12 @@ services:
     volumes:
       - azurite_data:/data
 
+  redis:
+    image: redis:7-alpine
+    container_name: expensewallet-redis
+    ports:
+      - "6379:6379"
+
   api:
     build:
       context: .
@@ -34,9 +40,12 @@ services:
         condition: service_healthy
       azurite:
         condition: service_started
+      redis:
+        condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: "Production"
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ExpenseWalletDb;User Id=sa;Password=YourStrong!Password123;TrustServerCertificate=True;"
+      ConnectionStrings__Redis: "redis:6379"
       JwtSettings__Secret: "SuperSecretProductionSigningKeyAtLeast32CharsLong!"
       JwtSettings__Issuer: "ExpenseWallet.Api"
       JwtSettings__Audience: "ExpenseWallet.Client"
