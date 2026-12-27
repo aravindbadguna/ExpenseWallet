@@ -23,7 +23,7 @@ var serviceBusName = '${appName}-sb-${uniqueSuffix}'
 var redisName = '${appName}-redis-${uniqueSuffix}'
 var logAnalyticsName = '${appName}-law-${uniqueSuffix}'
 var appInsightsName = '${appName}-ai-${uniqueSuffix}'
-var keyVaultName = '${appName}-kv-${take(uniqueSuffix, 8)}'
+var keyVaultName = '${appName}-kv-${take(uniqueSuffix, 6)}'
 var containerAppEnvName = '${appName}-env-${uniqueSuffix}'
 var apiAppName = '${appName}-api'
 
@@ -122,18 +122,27 @@ resource expenseReviewedQueue 'Microsoft.ServiceBus/namespaces/queues@2022-10-01
   name: 'expense-reviewed'
 }
 
-// 5. Azure Cache for Redis
-resource redis 'Microsoft.Cache/redis@2023-08-01' = {
+// 5. Azure Managed Redis (replaces retiring Azure Cache for Redis)
+resource redis 'Microsoft.Cache/redisEnterprise@2025-04-01' = {
   name: redisName
   location: location
+  sku: {
+    name: 'Balanced_B0'
+  }
   properties: {
-    sku: {
-      name: 'Basic'
-      family: 'C'
-      capacity: 0
-    }
-    enableNonSslPort: false
+    highAvailability: 'Enabled'
     minimumTlsVersion: '1.2'
+  }
+}
+
+resource redisDb 'Microsoft.Cache/redisEnterprise/databases@2025-04-01' = {
+  parent: redis
+  name: 'default'
+  properties: {
+    clientProtocol: 'Encrypted'
+    evictionPolicy: 'VolatileLRU'
+    clusteringPolicy: 'OSSCluster'
+    port: 10000
   }
 }
 
@@ -168,8 +177,8 @@ resource containerEnv 'Microsoft.App/managedEnvironments@2023-05-01' = {
 
 var storageKey = storage.listKeys().keys[0].value
 var storageConnectionString = 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storageKey};EndpointSuffix=${environment().suffixes.storage}'
-var redisKey = redis.listKeys().primaryKey
-var redisConnectionString = '${redis.properties.hostName}:${redis.properties.sslPort},password=${redisKey},ssl=True,abortConnect=False'
+var redisKey = redisDb.listKeys().primaryKey
+var redisConnectionString = '${redis.properties.hostName}:10000,password=${redisKey},ssl=True,abortConnect=False'
 var serviceBusAuthRuleId = resourceId('Microsoft.ServiceBus/namespaces/AuthorizationRules', serviceBus.name, 'RootManageSharedAccessKey')
 var serviceBusConnectionString = listKeys(serviceBusAuthRuleId, '2022-10-01-preview').primaryConnectionString
 var sqlConnectionString = 'Server=tcp:${sqlServer.properties.fullyQualifiedDomainName},1433;Initial Catalog=${sqlDb.name};Persist Security Info=False;User ID=sqladmin;Password=${sqlAdminPassword};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;'
