@@ -34,7 +34,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("ClientApp", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:3000", "salmon-rock-024d5a00f.4.azurestaticapps.net")
+        policy.WithOrigins("http://localhost:5173", "http://localhost:3000", "https://salmon-rock-024d5a00f.4.azurestaticapps.net")
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
