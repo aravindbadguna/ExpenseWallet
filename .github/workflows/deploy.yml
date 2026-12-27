@@ -1,35 +1,61 @@
-﻿name: Build & Validate ExpenseWallet
+﻿name: Build and Deploy ExpenseWallet API
 
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # Required for Azure OIDC login
+  contents: read
+  packages: write   # Required to push image to ghcr.io
+
+env:
+  AZURE_RESOURCE_GROUP: rg-expensewallet
+  CONTAINER_APP_NAME: expensewallet-api
+  IMAGE_NAME: ghcr.io/aravindbadguna/expensewallet-api
 
 jobs:
-  build-and-validate:
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+      - name: Log in to GitHub Container Registry (ghcr.io)
+        uses: docker/login-action@v3
         with:
-          dotnet-version: '10.0.x'
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Restore dependencies
-        run: dotnet restore ExpenseWallet.slnx
+      - name: Build and push API Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          # Update this path if your Dockerfile is inside a subfolder (e.g. ./src/ExpenseWallet.Api/Dockerfile)
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.IMAGE_NAME }}:latest
 
-      - name: Build solution
-        run: dotnet build ExpenseWallet.slnx --no-restore --configuration Release
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Validate Bicep template
-        run: az bicep build --file infra/main.bicep
+      - name: Deploy image to Azure Container App
+        run: |
+          az containerapp ingress update \
+            --name ${{ env.CONTAINER_APP_NAME }} \
+            --resource-group ${{ env.AZURE_RESOURCE_GROUP }} \
+            --target-port 8080
 
-      - name: Build API Docker image
-        run: docker build -f src/ExpenseWallet.Api/Dockerfile -t expensewallet-api:latest .
-
-      - name: Build Web Docker image
-        run: docker build -f client/Dockerfile -t expensewallet-web:latest ./client
+          az containerapp update \
+            --name ${{ env.CONTAINER_APP_NAME }} \
+            --resource-group ${{ env.AZURE_RESOURCE_GROUP }} \
+            --image ${{ env.IMAGE_NAME }}:${{ github.sha }}
