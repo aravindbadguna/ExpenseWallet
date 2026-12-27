@@ -1,6 +1,6 @@
 # ExpenseWallet
 
-A full-stack corporate expense reimbursement and peer-to-peer wallet platform built with **.NET 10 (Clean Architecture)**, **EF Core**, **SQL Server 2022**, and **React + TypeScript (TanStack Query & Tailwind CSS)**.
+A full-stack corporate expense reimbursement and peer-to-peer wallet platform built with **.NET 10 (Clean Architecture)**, **EF Core**, **SQL Server 2022**, and **React + TypeScript (TanStack Query & Tailwind CSS)**, deployed to **Azure** via GitHub Actions.
 
 ---
 
@@ -11,7 +11,7 @@ A full-stack corporate expense reimbursement and peer-to-peer wallet platform bu
 - **Atomic Expense Reimbursement:** Approving an expense claim updates its status and credits the employee's wallet balance inside a single atomic database transaction.
 - **Optimistic Concurrency & Audit Integrity:** Uses EF Core concurrency tokens and `DeleteBehavior.Restrict` foreign keys to protect financial records.
 - **Reactive Frontend:** React + TypeScript SPA with Axios interceptors for automatic JWT injection and `401` session handling, plus TanStack Query for automatic cache invalidation.
-- **Automated Testing & CI/CD:** End-to-end `xUnit` + `WebApplicationFactory` integration tests running against a real SQL Server instance, paired with a GitHub Actions pipeline.
+- **Automated Testing & CI/CD:** End-to-end `xUnit` + `WebApplicationFactory` integration tests running against a real SQL Server instance, paired with GitHub Actions pipelines for CI and Azure deployment.
 
 ---
 
@@ -20,10 +20,10 @@ A full-stack corporate expense reimbursement and peer-to-peer wallet platform bu
 | Layer | Technologies |
 | :--- | :--- |
 | **Backend** | .NET 10, ASP.NET Core Web API, Clean Architecture, EF Core, FluentValidation, JWT Bearer Auth |
-| **Database** | Microsoft SQL Server 2022 |
+| **Database & Cloud** | SQL Server 2022 / Azure SQL, Azure Managed Redis, Azure Service Bus, Azure Blob Storage |
 | **Frontend** | React, TypeScript, Vite, TanStack Query, Axios, Tailwind CSS v4, Lucide Icons |
 | **Testing** | xUnit, `WebApplicationFactory` (integration tests against SQL Server) |
-| **DevOps** | Docker, Docker Compose (3 containers), Nginx reverse proxy, GitHub Actions CI |
+| **DevOps & Hosting** | Docker, Docker Compose, Nginx, Bicep, Azure Container Apps, Azure Static Web Apps, GitHub Actions |
 
 ---
 
@@ -31,8 +31,16 @@ A full-stack corporate expense reimbursement and peer-to-peer wallet platform bu
 
 ```text
 ExpenseWallet/
-├── .github/workflows/ci.yml        # Automated .NET & React CI pipeline
-├── docker-compose.yml              # Orchestrates SQL Server, API, and Nginx/React
+├── .github/workflows/
+│   ├── ci.yml                  # Automated .NET & React CI pipeline
+│   ├── deploy.yml              # Builds & deploys API to Azure Container Apps
+│   └── deploy-ui.yml           # Builds & deploys UI to Azure Static Web Apps
+├── infra/
+│   └── main.bicep              # Azure infrastructure as code (API, SQL, Redis, etc.)
+├── scripts/
+│   ├── azure-up.ps1            # Provisions Azure resources & updates secrets
+│   └── azure-down.ps1          # Deletes resource group to stop billing
+├── docker-compose.yml          # Orchestrates SQL Server, API, and Nginx/React
 ├── src/
 │   ├── ExpenseWallet.Domain/       # Entities, enums, and core domain rules
 │   ├── ExpenseWallet.Application/  # Services, DTOs, interfaces, and validation
@@ -54,7 +62,7 @@ The entire stack (SQL Server 2022, .NET 10 API with auto-migrations, and React/N
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/](https://github.com/)<YOUR_USERNAME>/ExpenseWallet.git
+   git clone [https://github.com/aravindbadguna/ExpenseWallet.git](https://github.com/aravindbadguna/ExpenseWallet.git)
    cd ExpenseWallet
    ```
 
@@ -126,12 +134,4 @@ npm run build
 | `POST` | `/api/v1/expenses` | Authenticated | Submit a new expense claim |
 | `GET` | `/api/v1/expenses` | Authenticated | List personal claims (`Employee`) or all claims (`Manager`) |
 | `POST` | `/api/v1/expenses/{id}/approve` | `Manager` | Approve claim and credit employee wallet atomically |
-| `POST` | `/api/v1/expenses/{id}/reject` | `Manager` | Reject a pending expense claim with a reason |
-
----
-
-## CI/CD Pipeline
-
-Every push or pull request to `main` runs `.github/workflows/ci.yml`:
-1. **`.NET 10 Build & Integration Tests`:** Spins up an ephemeral SQL Server 2022 service container, builds in `Release` mode, and runs `dotnet test`.
-2. **`React TypeScript Lint & Build`:** Installs dependencies with `npm ci`, runs ESLint, and verifies the Vite production bundle.
+| `POST` | `/api/v1/expenses/{id}/
