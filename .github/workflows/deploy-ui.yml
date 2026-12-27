@@ -25,4 +25,4 @@ jobs:
           api_location: ""
           output_location: "dist"     # Standard Vite output folder
         env:
-          VITE_API_BASE_URL: https://salmon-rock-024d5a00f.4.azurestaticapps.net
+          VITE_API_BASE_URL: https://expensewallet-api.greenbay-12b0ecbc.centralindia.azurecontainerapps.io/api/v1
