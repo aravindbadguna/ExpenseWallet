@@ -1,0 +1,35 @@
+﻿name: Build & Validate ExpenseWallet
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore ExpenseWallet.slnx
+
+      - name: Build solution
+        run: dotnet build ExpenseWallet.slnx --no-restore --configuration Release
+
+      - name: Validate Bicep template
+        run: az bicep build --file infra/main.bicep
+
+      - name: Build API Docker image
+        run: docker build -f src/ExpenseWallet.Api/Dockerfile -t expensewallet-api:latest .
+
+      - name: Build Web Docker image
+        run: docker build -f client/Dockerfile -t expensewallet-web:latest ./client
